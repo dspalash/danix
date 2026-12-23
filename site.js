@@ -11,16 +11,6 @@ function menu(state) {
 }
 $('.menu').onclick=()=>menu(!header.classList.contains('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('.menu')) menu(false)});
-function swipe(el,callback){
-  let point;
-  el.addEventListener('touchstart',e=>{point=e.touches.length===1?e.touches[0]:null},{passive:true});
-  el.addEventListener('touchend',e=>{
-    if(!point)return;
-    const {clientX,clientY}=e.changedTouches[0], dx=clientX-point.clientX;
-    if(Math.abs(dx)>48&&Math.abs(dx)>1.6*Math.abs(clientY-point.clientY))callback(dx<0?1:-1);
-    point=null;
-  },{passive:true});
-}
 const assetBase=location.pathname.endsWith('/DANIX-mobile.html')?'DANIX/assets/':'assets/';
 const feature=$('#feature');
 const startFilm=$('.startFilm');
@@ -308,13 +298,12 @@ function cancelTrip(){
 for(const event of ['wheel','touchstart','keydown','pointerdown'])window.addEventListener(event,cancelTrip,{passive:true});
 function goToFilm(){
   menu(false);cancelTrip();stopClip();feature.pause();
-  const cinema=$('.cinema'),section=$('#showreel');
-  const bar=innerWidth<=800?70:76;
-  const room=innerHeight-bar;
-  const top=cinema.getBoundingClientRect().top+scrollY;
-  const start=section.getBoundingClientRect().top+scrollY;
-  const height=cinema.offsetHeight;
-  const target=top-bar-Math.max(0,Math.min(top-start+10,(room-height)*.60));
+  const cinema=$('.cinema'),heading=$('.reelHeader');
+  const bar=header.offsetHeight;
+  const top=heading.getBoundingClientRect().top+scrollY;
+  const groupHeight=cinema.getBoundingClientRect().bottom+scrollY-top;
+  const breathingRoom=Math.max(10,(innerHeight-bar-groupHeight)/2);
+  const target=top-bar-breathingRoom;
   if(motion.matches||Math.abs(scrollY-target)<2){
     window.scrollTo({top:target,behavior:'instant'});
     startFeature();return;
@@ -339,8 +328,12 @@ function showPicture(i){
   const w=list[i];openDialog(i);
   $('.caption').textContent=w.note+' · '+dateText(w);
   $('.position').textContent=pad(i+1)+' / '+pad(list.length);
-  const img=new Image();img.src=assetBase+w.id+'.webp';img.alt=w.note;
+  const img=new Image();
+  img.alt=w.note;
+  img.draggable=false;
+  img.src=assetBase+w.id+'.webp';
   screenArea.append(img);
+  updatePicture(1,0,0);
 }
 function move(d){if(current>=0)showPicture((current+d+list.length)%list.length)}
 $$('[data-reel]').forEach(btn=>btn.onclick=goToFilm);
@@ -348,7 +341,72 @@ $('.prev').onclick=()=>move(-1);
 $('.next').onclick=()=>move(1);
 $('.close').onclick=()=>dialog.close();
 dialog.onclose=()=>{screenArea.replaceChildren();current=-1;syncFilm()};
-swipe(screenArea,move);
+
+const zoomButton=$('.zoom');
+const picturesPointers=new Map();
+let pictureScale=1,pictureX=0,pictureY=0,swipeStart=null;
+
+function updatePicture(scale,x,y){
+  const work=list[current];
+  const width=screenArea.clientWidth,height=screenArea.clientHeight;
+  const fit=work?Math.min(width/work.w,height/work.h):0;
+  const maxX=work?Math.max(0,(work.w*fit*scale-width)/2):0;
+  const maxY=work?Math.max(0,(work.h*fit*scale-height)/2):0;
+  pictureScale=scale;
+  pictureX=Math.max(-maxX,Math.min(maxX,x));
+  pictureY=Math.max(-maxY,Math.min(maxY,y));
+  screenArea.style.setProperty('--picture-scale',pictureScale);
+  screenArea.style.setProperty('--picture-x',pictureX+'px');
+  screenArea.style.setProperty('--picture-y',pictureY+'px');
+  const zoomed=scale>1;
+  screenArea.toggleAttribute('data-zoomed',zoomed);
+  zoomButton.setAttribute('aria-pressed',String(zoomed));
+  zoomButton.setAttribute('aria-label',zoomed?'Уменьшить изображение':'Увеличить изображение');
+  zoomButton.firstElementChild.textContent=zoomed?'−':'+';
+}
+zoomButton.onclick=()=>updatePicture(pictureScale>1?1:2.5,0,0);
+new ResizeObserver(()=>{if(dialog.open)updatePicture(pictureScale,pictureX,pictureY)}).observe(screenArea);
+
+screenArea.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  picturesPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  swipeStart=picturesPointers.size===1&&pictureScale===1&&e.pointerType==='touch'
+    ?{x:e.clientX,y:e.clientY}:null;
+  screenArea.setPointerCapture(e.pointerId);
+});
+screenArea.addEventListener('pointermove',e=>{
+  const point=picturesPointers.get(e.pointerId);
+  if(!point)return;
+  const next={x:e.clientX,y:e.clientY};
+  if(picturesPointers.size===2){
+    const other=[...picturesPointers.entries()].find(([id])=>id!==e.pointerId)[1];
+    const distance=Math.hypot(point.x-other.x,point.y-other.y);
+    const nextDistance=Math.hypot(next.x-other.x,next.y-other.y);
+    if(distance>1){
+      const rect=screenArea.getBoundingClientRect();
+      const scale=Math.max(1,Math.min(4,pictureScale*nextDistance/distance));
+      const ratio=scale/pictureScale;
+      const anchorX=(point.x+other.x)/2-rect.left-rect.width/2;
+      const anchorY=(point.y+other.y)/2-rect.top-rect.height/2;
+      updatePicture(scale,anchorX+(pictureX-anchorX)*ratio+(next.x-point.x)/2,
+                          anchorY+(pictureY-anchorY)*ratio+(next.y-point.y)/2);
+    }
+  }else if(picturesPointers.size===1&&pictureScale>1){
+    updatePicture(pictureScale,pictureX+next.x-point.x,pictureY+next.y-point.y);
+  }
+  picturesPointers.set(e.pointerId,next);
+});
+function endPictureGesture(e){
+  picturesPointers.delete(e.pointerId);
+  if(e.type==='pointerup'&&swipeStart&&pictureScale===1){
+    const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+    if(Math.abs(dx)>48&&Math.abs(dx)>1.6*Math.abs(dy))move(dx<0?1:-1);
+  }
+  swipeStart=null;
+}
+screenArea.addEventListener('pointerup',endPictureGesture);
+screenArea.addEventListener('pointercancel',endPictureGesture);
+screenArea.addEventListener('lostpointercapture',endPictureGesture);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')menu(false);
   if(dialog.open&&current>=0&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.metaKey)move(e.key==='ArrowLeft'?-1:1);
