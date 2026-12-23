@@ -216,60 +216,37 @@ new IntersectionObserver(([e])=>{
 },{threshold:.15}).observe(hero);
 document.addEventListener('visibilitychange',syncFilm);
 
-// Only this decorative layer responds to the pointer.
-const cursorMode=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-let cursorLayer=null,cursorPoint=null,cursorFrame=0,cursorNext=null,lastEmber=null,emberIndex=0;
-const cursorEmbers=[];
+// Fade light in place without moving the gradient centers or the interface.
+const interactiveLight=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+const ambientField=$('.ambient-field'),heroVeil=$('.stage .veil');
+let lightFrame=0,lightX=.5,lightY=.5;
 
-function createCursorLayer(){
-  cursorLayer=document.createElement('div');
-  cursorLayer.className='cursor-effects';
-  cursorLayer.setAttribute('aria-hidden','true');
-  cursorPoint=document.createElement('i');
-  cursorPoint.className='cursor-ring';
-  cursorLayer.append(cursorPoint);
-  for(let i=0;i<5;i++){
-    const dot=document.createElement('i');
-    dot.className='cursor-ember';
-    cursorEmbers.push(dot);
-    cursorLayer.append(dot);
-  }
-  document.body.append(cursorLayer);
+function paintLight(){
+  lightFrame=0;
+  const left=Math.max(0,(.54-lightX)*1.6);
+  const right=Math.max(0,(lightX-.46)*1.6);
+  const depth=.62+.38*lightY;
+  ambientField.style.setProperty('--light-left',(left*depth).toFixed(2));
+  ambientField.style.setProperty('--light-right',(right*depth).toFixed(2));
+  if(onScreen)heroVeil.style.setProperty('--light-reflection',((left*.55+right)*depth).toFixed(2));
 }
-function hideCursor(){
-  cancelAnimationFrame(cursorFrame);
-  cursorFrame=0;
-  lastEmber=null;
-  cursorLayer?.classList.remove('cursor-visible');
-}
-function paintCursor(time){
-  cursorFrame=0;
-  const {x,y,interactive}=cursorNext;
-  if(!cursorLayer)createCursorLayer();
-  cursorPoint.style.translate=x+'px '+y+'px';
-  cursorLayer.classList.toggle('over-control',interactive);
-  cursorLayer.classList.add('cursor-visible');
-  if(!lastEmber){
-    lastEmber={x,y,time};
-  }else if(!interactive&&time-lastEmber.time>45&&Math.hypot(x-lastEmber.x,y-lastEmber.y)>30){
-    const ember=cursorEmbers[emberIndex];
-    emberIndex=(emberIndex+1)%cursorEmbers.length;
-    ember.getAnimations().forEach(animation=>animation.cancel());
-    ember.style.translate=(x+lastEmber.x)*.5+'px '+(y+lastEmber.y)*.5+'px';
-    ember.animate([{opacity:.55,transform:'scale(1)'},{opacity:0,transform:'translateY(-8px) scale(.25)'}],
-                  {duration:420,easing:'ease-out'});
-    lastEmber={x,y,time};
-  }
+function clearLight(){
+  cancelAnimationFrame(lightFrame);
+  lightFrame=0;
+  ambientField.style.removeProperty('--light-left');
+  ambientField.style.removeProperty('--light-right');
+  heroVeil.style.removeProperty('--light-reflection');
 }
 window.addEventListener('pointermove',event=>{
-  if(event.pointerType!=='mouse'||!cursorMode.matches||dialog.open)return;
-  cursorNext={x:event.clientX,y:event.clientY,interactive:!!event.target.closest('a,button,input,video')};
-  if(!cursorFrame)cursorFrame=requestAnimationFrame(paintCursor);
+  if(event.pointerType!=='mouse'||!interactiveLight.matches||dialog.open)return;
+  lightX=Math.min(1,Math.max(0,event.clientX/innerWidth));
+  lightY=Math.min(1,Math.max(0,event.clientY/innerHeight));
+  if(!lightFrame)lightFrame=requestAnimationFrame(paintLight);
 },{passive:true});
-window.addEventListener('pointerout',event=>{if(!event.relatedTarget)hideCursor()},{passive:true});
-window.addEventListener('blur',hideCursor);
-cursorMode.addEventListener('change',hideCursor);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hideCursor()});
+window.addEventListener('pointerout',event=>{if(!event.relatedTarget)clearLight()},{passive:true});
+window.addEventListener('blur',clearLight);
+interactiveLight.addEventListener('change',clearLight);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearLight()});
 
 const particles=motion.matches?0:handheld.matches?18:36;
 for(let i=0;i<particles;i++){
@@ -458,6 +435,7 @@ filter(location.hash==='#showreel'?0:filterOrder[0]);
 addEventListener('hashchange',revealReelAnchor);
 if(location.hash==='#showreel')requestAnimationFrame(revealReelAnchor);
 function openDialog(index){
+  clearLight();
   feature.pause();current=index;stopClip();screenArea.replaceChildren();
   if(!dialog.open)dialog.showModal();
   syncFilm();

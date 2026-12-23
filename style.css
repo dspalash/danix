@@ -717,30 +717,27 @@ body{isolation:isolate}
  .skills button:hover:after{border-color:#ff9b8e}
 }
 
-.cursor-effects{display:none}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .cursor-effects{
-   display:block;
+ .ambient-field::before,.ambient-field::after,.stage .veil::after{
+   content:"";
    position:fixed;
    inset:0;
-   z-index:12;
    pointer-events:none;
-   opacity:0;
-   transition:opacity .2s ease;
+   transition:opacity .66s var(--ease);
  }
- .cursor-effects.cursor-visible{opacity:1}
- html:has(dialog[open]) .cursor-effects{display:none}
- .cursor-ring,.cursor-ember{position:absolute;top:0;left:0;border-radius:50%}
- .cursor-ring{
-   width:32px;
-   height:32px;
-   margin:-16px;
-   border:1px solid #ff6b45a6;
-   box-shadow:0 0 15px #e5442840,inset 0 0 10px #d63b271e;
-   transition:scale .22s var(--ease),border-color .22s ease,box-shadow .22s ease;
+ .ambient-field::before{
+   background:radial-gradient(ellipse at 9% 67%,#a5281a42,transparent 65%);
+   opacity:var(--light-left,0);
  }
- .over-control .cursor-ring{scale:.68;border-color:#ffc9a16e;box-shadow:none}
- .cursor-ember{width:3px;height:3px;margin:-1.5px;background:#ff784f;box-shadow:0 0 7px #f4482f;opacity:0}
+ .ambient-field::after{
+   background:radial-gradient(ellipse at 87% 37%,#be2d193d,transparent 65%);
+   opacity:var(--light-right,0);
+ }
+ .stage .veil::after{
+   position:absolute;
+   background:radial-gradient(ellipse at 73% 58%,#b22c1638,transparent 62%);
+   opacity:var(--light-reflection,0);
+ }
 }
 
 
