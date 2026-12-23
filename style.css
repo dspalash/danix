@@ -395,10 +395,14 @@ nav a.current:before{opacity:1;transform:translate(0,-50%) skew(-10deg) scale(1)
 @keyframes ambient{from{transform:translateX(-12%);opacity:.35}to{transform:translateX(34%);opacity:1}}
 .backdrop{transition:opacity .28s linear}
 .stage.live .backdrop.show{opacity:1}
+.stage.scene-selected .cover{opacity:0}
+.stage.scene-selected .scene-still.show{opacity:1}
+.scene-still:not([src]){visibility:hidden}
 .stage .veil:after{inset:0 -5%;animation:glow 5.6s ease-in-out infinite alternate}
 .stage.paused .veil:after{animation-play-state:paused}
 @keyframes glow{from{opacity:.58;transform:translateX(-3%)}to{opacity:1;transform:translateX(3%)}}
 .chapters button{gap:clamp(6px,.7vw,16px);min-width:0}
+.rail,.chapters button{touch-action:manipulation}
 .chapters button img{transition:transform .4s var(--ease),filter .35s,box-shadow .35s}
 .chapters button[aria-pressed=false]:not(:hover) img{filter:saturate(.8) brightness(.85)}
 .chapters button[aria-pressed=true] img{box-shadow:0 0 0 1px #ff765b,0 0 18px #fe351927}
@@ -599,8 +603,8 @@ dialog[open]{inset:0;height:100dvh}
 }
 .screen[data-zoomed]{cursor:grab}
 .screen[data-zoomed]:active{cursor:grabbing}
-.controls .zoom span{font-size:25px;line-height:1}
-.controls .zoom[aria-pressed=true]{border-color:var(--red)}
+.picture-status{position:absolute;inset:0;display:grid;place-items:center;color:#e1d5d0;font-size:14px}
+.picture-status button{padding:10px 14px;border:1px solid #fff5;border-radius:25px}
 
 @media(max-width:650px){
  .viewer .top .caption{max-width:75%;font-size:12px}

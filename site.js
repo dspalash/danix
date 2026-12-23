@@ -44,10 +44,17 @@ feature.onended=()=>{feature.hidden=true;startFilm.hidden=false};
 feature.onpause=()=>syncFilm();
 new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&!document.fullscreenElement)feature.pause()}).observe($(".cinema"));
 const stage=$('.stage'),trailer=$('#trailer'),toggle=$('.toggle'),gallery=$('.gallery');
+const sceneStill=$('.scene-still');
 const chapterBtns=$$('.chapters button');
 const buffers=[trailer,trailer.cloneNode(false)];
 buffers[1].removeAttribute('id');
-for(const video of buffers){video.className='backdrop';video.muted=true}
+for(const video of buffers){
+  video.className='backdrop';
+  video.defaultMuted=true;
+  video.muted=true;
+  video.playsInline=true;
+  video.setAttribute('webkit-playsinline','');
+}
 trailer.after(buffers[1]);
 let active=null,current=-1,list=[],chapter=-1,visible=null,pending=null,raf=0;
 let introEnd=0,reduced=motion.matches,reeling=false;
@@ -75,11 +82,16 @@ function releaseBackdrop(){
   pending=null;
   chapter=-1;
   introEnd=0;
-  stage.classList.remove('live');
+  stage.classList.remove('live','scene-selected');
 }
 function failClip(video){
   if(video!==pending&&video!==visible)return;
   if(video===pending)pending=null;
+  if(sceneStill.complete&&sceneStill.naturalWidth){
+    buffers.forEach(layer=>layer.classList.remove('show'));
+    stage.classList.remove('live');
+    stage.classList.add('scene-selected');
+  }
   paused=true;ui();syncFilm();
 }
 function startClip(video){
@@ -97,7 +109,7 @@ function syncFilm(){
   const video=pending||visible;
   if(video?.paused&&!video.ended)startClip(video);
 }
-function setChapter(i){
+function setChapter(i,pressed=false){
   const video=visible===buffers[0]?buffers[1]:buffers[0];
   pending=video;
   chapter=i;
@@ -107,12 +119,24 @@ function setChapter(i){
   });
   const scene=chapterBtns[i].dataset.scene;
   const src=sceneSrc(i);
+  if(pressed){
+    sceneStill.src=chapterBtns[i].querySelector('img').src;
+    sceneStill.classList.add('show');
+    stage.classList.remove('live');
+    stage.classList.add('scene-selected');
+    const stillUrl=assetBase+'scenes/'+scene+'.webp';
+    const poster=new Image();
+    poster.onload=()=>{
+      if(chapter===i&&stage.classList.contains('scene-selected'))sceneStill.src=stillUrl;
+    };
+    poster.src=stillUrl;
+  }
   if(video.getAttribute('src')!==src||video.error)video.src=src;
   else if(video.currentTime>0)video.currentTime=0;
   video.playbackRate=scene==='social' ? .72 : scene==='part2' ? 1 : .9;
   video.onerror=()=>failClip(video);
   video.onplaying=()=>{
-    if(pending!==video)return;
+    if(pending!==video||video.currentSrc!==new URL(src,document.baseURI).href)return;
     if(visible){
       visible.pause();
       visible.classList.remove('show');
@@ -121,9 +145,10 @@ function setChapter(i){
     visible=video;pending=null;
     video.id='trailer';
     video.classList.add('show');
+    stage.classList.remove('scene-selected');
     stage.classList.add('live');
   };
-  if(animating())startClip(video);
+  if(pressed||animating())startClip(video);
 }
 function run(now){
   if(reduced!==motion.matches)syncPreference();
@@ -150,7 +175,8 @@ chapterBtns.forEach((b,i)=>{
   b.setAttribute('aria-label','Фон «'+$('span',b).textContent+'»');
   b.onclick=()=>{
     cancelTrip();feature.pause();stopClip();paused=false;ui();
-    setChapter(i);syncFilm();
+    onScreen=hero.getBoundingClientRect().bottom>0;
+    setChapter(i,true);syncFilm();
   };
 });
 toggle.onclick=()=>{
@@ -362,28 +388,39 @@ function goToFilm(){
   trip=requestAnimationFrame(tick);
 }
 
+const fullArtwork='https://palash1509.github.io/artwork/';
 function showPicture(i){
   const w=list[i];openDialog(i);
   $('.caption').textContent=w.note+' · '+dateText(w);
   $('.position').textContent=pad(i+1)+' / '+pad(list.length);
-  const img=new Image();
-  img.alt=w.note;
-  img.draggable=false;
-  img.src=picturePreview(w);
-  screenArea.append(img);
+  const status=document.createElement('div');
+  status.className='picture-status';
+  status.setAttribute('role','status');
+  status.textContent='Загружаю изображение…';
+  screenArea.append(status);
   updatePicture(1,0,0);
 
-  const original=new Image();
-  original.alt=w.note;
-  original.draggable=false;
-  original.decoding='async';
-  original.fetchPriority='high';
-  original.onload=()=>{
-    original.decode().catch(()=>{}).then(()=>{
-      if(img.parentNode===screenArea)img.replaceWith(original);
-    });
+  const image=new Image();
+  image.alt=w.note;
+  image.draggable=false;
+  image.decoding='async';
+  image.fetchPriority='high';
+  image.onload=()=>{
+    if(status.parentNode===screenArea)status.replaceWith(image);
   };
-  original.src=assetBase+w.id+'.webp';
+  image.onerror=()=>{
+    if(status.parentNode!==screenArea)return;
+    if(!image.dataset.fallback){
+      image.dataset.fallback='true';
+      image.src=assetBase+w.id+'.webp';
+      return;
+    }
+    const retry=document.createElement('button');
+    retry.textContent='Повторить загрузку';
+    retry.onclick=()=>showPicture(i);
+    status.replaceChildren(retry);
+  };
+  image.src=(location.protocol==='file:'?assetBase:fullArtwork)+w.id+'.webp';
 }
 function move(d){if(current>=0)showPicture((current+d+list.length)%list.length)}
 $$('[data-reel]').forEach(btn=>btn.onclick=goToFilm);
@@ -392,7 +429,6 @@ $('.next').onclick=()=>move(1);
 $('.close').onclick=()=>dialog.close();
 dialog.onclose=()=>{screenArea.replaceChildren();current=-1;syncFilm()};
 
-const zoomButton=$('.zoom');
 const picturesPointers=new Map();
 let pictureScale=1,pictureX=0,pictureY=0,swipeStart=null;
 
@@ -410,11 +446,8 @@ function updatePicture(scale,x,y){
   screenArea.style.setProperty('--picture-y',pictureY+'px');
   const zoomed=scale>1;
   screenArea.toggleAttribute('data-zoomed',zoomed);
-  zoomButton.setAttribute('aria-pressed',String(zoomed));
-  zoomButton.setAttribute('aria-label',zoomed?'Уменьшить изображение':'Увеличить изображение');
-  zoomButton.firstElementChild.textContent=zoomed?'−':'+';
 }
-zoomButton.onclick=()=>updatePicture(pictureScale>1?1:2.5,0,0);
+screenArea.addEventListener('dblclick',()=>updatePicture(pictureScale>1?1:2.5,0,0));
 new ResizeObserver(()=>{if(dialog.open)updatePicture(pictureScale,pictureX,pictureY)}).observe(screenArea);
 
 screenArea.addEventListener('pointerdown',e=>{
