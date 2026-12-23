@@ -26,7 +26,7 @@ function filmSrc(){
   if(conn?.saveData||speed<2)return assetBase+'reel-360.mp4';
   if(speed<5)return assetBase+'reel-540.mp4';
   if(speed<9)return assetBase+'reel-mobile.mp4';
-  return assetBase+'film.mp4';
+  return assetBase+'film.mp4?v=showreel-web';
 }
 function startFeature(){
   stopClip();
