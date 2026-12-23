@@ -319,6 +319,18 @@ const watcher=new IntersectionObserver(events=>{
   for(const e of events)if(!e.isIntersecting&&e.target===active){stopClip();syncFilm()}
 });
 const picturePreview=w=>assetBase+(handheld.matches?'pocket/':'small/')+w.id+'.webp?v=3';
+function preparePoster(surface,work){
+  work.tones?.forEach((tone,index)=>surface.style.setProperty('--poster-'+index,tone));
+  surface.classList.add('poster-surface','poster-pending');
+}
+function showDecodedPoster(surface,image){
+  image.onload=async()=>{
+    try{await image.decode()}catch{}
+    if(image.parentNode!==surface)return;
+    image.classList.add('poster-visible');
+    surface.classList.remove('poster-pending');
+  };
+}
 function renderCard(w,i){
   const tile=document.createElement('div');
   tile.className='tile';
@@ -327,11 +339,14 @@ function renderCard(w,i){
   const preview=assetBase+'video-preview/'+w.id+'.webp';
   const btn=document.createElement('button');
   btn.className='frame';
+  preparePoster(btn,w);
   btn.setAttribute('aria-label',(w.cat<=2?'Воспроизвести видео ':'Открыть изображение ')+w.note);
   const img=new Image();
+  img.className='poster-img';
   img.alt=w.note;
   img.decoding='async';
   img.dataset.src=w.cat<=2?preview:picturePreview(w);
+  showDecodedPoster(btn,img);
   lazyMedia.observe(img);
   btn.append(img);
   if(w.cat<=2){
@@ -339,10 +354,12 @@ function renderCard(w,i){
     btn.onclick=()=>{
       const wrap=document.createElement('div');
       wrap.className='frame';
+      preparePoster(wrap,w);
       const clip=document.createElement('video');
       const lighter=(measuredSpeed()<5||conn?.saveData)&&window.liteVideos?.has(w.id);
       clip.src=assetBase+(lighter?'video-lite/':'')+w.id+'.mp4';
       clip.playsInline=true;clip.controls=true;clip.poster=preview;
+      clip.onloadeddata=()=>wrap.classList.remove('poster-pending');
       clip.setAttribute('aria-label','Видео '+(i+1));
       clip.onplay=()=>{
         feature.pause();if(active!==clip)stopClip();
@@ -361,7 +378,7 @@ function renderCard(w,i){
       wrap.append(clip);btn.replaceWith(wrap);watcher.observe(clip);
       clip.play().catch(()=>{});
     };
-  }else btn.onclick=()=>showPicture(i,img.currentSrc);
+  }else btn.onclick=()=>showPicture(i,img.complete&&img.naturalWidth?img.currentSrc:'');
   const stamp=document.createElement('time');
   stamp.className='stamp';stamp.textContent=dateText(w);
   if(w.date)stamp.dateTime=w.date;
@@ -492,11 +509,15 @@ function cancelPictureLoad(){
 function showPicture(i,readyPreview){
   cancelPictureLoad();
   const w=list[i];openDialog(i);
+  preparePoster(screenArea,w);
   $('.caption').textContent=w.note+' · '+dateText(w);
   $('.position').textContent=pad(i+1)+' / '+pad(list.length);
   const preview=new Image();
+  preview.className='poster-img';
+  if(readyPreview)preview.classList.add('poster-visible');
   preview.alt=w.note;
   preview.draggable=false;
+  showDecodedPoster(screenArea,preview);
   preview.src=readyPreview||picturePreview(w);
   screenArea.append(preview);
   updatePicture(1,0,0);
@@ -516,6 +537,7 @@ function showPicture(i,readyPreview){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(pendingPicture!==image||image.parentNode!==screenArea)return;
       image.classList.add('picture-ready');
+      screenArea.classList.remove('poster-pending');
       pendingPicture=null;
       setTimeout(()=>preview.remove(),180);
     }));
@@ -547,6 +569,7 @@ $('.close').onclick=()=>dialog.close();
 dialog.onclose=()=>{
   cancelPictureLoad();
   screenArea.replaceChildren();
+  screenArea.classList.remove('poster-pending');
   current=-1;
   syncFilm();
 };
@@ -623,6 +646,13 @@ $$('[data-category]').forEach(b=>b.onclick=()=>{
 });
 
 const posterWatcher=new IntersectionObserver(entries=>{
- if(entries[0].isIntersecting){const img=$('.startFilm img');img.src=img.dataset.src;posterWatcher.disconnect()}
+ if(entries[0].isIntersecting){
+   const img=$('.startFilm img');
+   startFilm.classList.add('poster-surface','poster-pending');
+   img.classList.add('poster-img');
+   showDecodedPoster(startFilm,img);
+   img.src=img.dataset.src;
+   posterWatcher.disconnect();
+ }
 },{rootMargin:'24px 0px'});
 posterWatcher.observe($('.cinema'));
