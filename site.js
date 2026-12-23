@@ -217,35 +217,39 @@ new IntersectionObserver(([e])=>{
 document.addEventListener('visibilitychange',syncFilm);
 
 // Fade light in place without moving the gradient centers or the interface.
-const interactiveLight=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const ambientField=$('.ambient-field'),heroVeil=$('.stage .veil');
 let lightFrame=0,lightX=.5,lightY=.5;
 
 function paintLight(){
   lightFrame=0;
-  const left=Math.max(0,(.54-lightX)*1.6);
-  const right=Math.max(0,(lightX-.46)*1.6);
-  const depth=.62+.38*lightY;
-  ambientField.style.setProperty('--light-left',(left*depth).toFixed(2));
-  ambientField.style.setProperty('--light-right',(right*depth).toFixed(2));
-  if(onScreen)heroVeil.style.setProperty('--light-reflection',((left*.55+right)*depth).toFixed(2));
+  const strength=.8+.2*lightY;
+  const left=(Math.max(0,.98-lightX*1.27)*strength).toFixed(2);
+  const right=(Math.max(0,.98-(1-lightX)*1.27)*strength).toFixed(2);
+  ambientField.classList.add('light-reactive');
+  ambientField.style.setProperty('--light-left',left);
+  ambientField.style.setProperty('--light-right',right);
+  if(onScreen){
+    heroVeil.classList.add('light-reactive');
+    heroVeil.style.setProperty('--light-left',left);
+    heroVeil.style.setProperty('--light-right',right);
+  }
 }
 function clearLight(){
   cancelAnimationFrame(lightFrame);
   lightFrame=0;
-  ambientField.style.removeProperty('--light-left');
-  ambientField.style.removeProperty('--light-right');
-  heroVeil.style.removeProperty('--light-reflection');
+  for(const layer of [ambientField,heroVeil]){
+    layer.style.removeProperty('--light-left');
+    layer.style.removeProperty('--light-right');
+  }
 }
 window.addEventListener('pointermove',event=>{
-  if(event.pointerType!=='mouse'||!interactiveLight.matches||dialog.open)return;
+  if(event.pointerType!=='mouse'||dialog.open)return;
   lightX=Math.min(1,Math.max(0,event.clientX/innerWidth));
   lightY=Math.min(1,Math.max(0,event.clientY/innerHeight));
   if(!lightFrame)lightFrame=requestAnimationFrame(paintLight);
 },{passive:true});
 window.addEventListener('pointerout',event=>{if(!event.relatedTarget)clearLight()},{passive:true});
 window.addEventListener('blur',clearLight);
-interactiveLight.addEventListener('change',clearLight);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearLight()});
 
 const particles=motion.matches?0:handheld.matches?18:36;

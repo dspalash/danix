@@ -717,27 +717,29 @@ body{isolation:isolate}
  .skills button:hover:after{border-color:#ff9b8e}
 }
 
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .ambient-field::before,.ambient-field::after,.stage .veil::after{
-   content:"";
-   position:fixed;
-   inset:0;
-   pointer-events:none;
-   transition:opacity .66s var(--ease);
- }
- .ambient-field::before{
-   background:radial-gradient(ellipse at 9% 67%,#a5281a42,transparent 65%);
-   opacity:var(--light-left,0);
- }
- .ambient-field::after{
-   background:radial-gradient(ellipse at 87% 37%,#be2d193d,transparent 65%);
-   opacity:var(--light-right,0);
- }
- .stage .veil::after{
-   position:absolute;
-   background:radial-gradient(ellipse at 73% 58%,#b22c1638,transparent 62%);
-   opacity:var(--light-reflection,0);
- }
+.light-reactive::before,.light-reactive::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ transition:opacity .36s ease-out;
+}
+.light-reactive::before{opacity:var(--light-left,0)}
+.light-reactive::after{opacity:var(--light-right,0)}
+.ambient-field.light-reactive::before{
+ background:radial-gradient(ellipse at 7% 55%,#c2251c8c,transparent 72%);
+}
+.ambient-field.light-reactive::after{
+ background:radial-gradient(ellipse at 93% 48%,#c72f1c84,transparent 72%);
+}
+.stage .veil.light-reactive::before,.stage .veil.light-reactive::after{
+ mix-blend-mode:screen;
+}
+.stage .veil.light-reactive::before{
+ background:radial-gradient(ellipse at 15% 47%,#bd241b96 0%,#8c1a1245 37%,transparent 73%);
+}
+.stage .veil.light-reactive::after{
+ background:radial-gradient(ellipse at 85% 43%,#c52c1b96 0%,#93190e4d 37%,transparent 73%);
 }
 
 
