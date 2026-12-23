@@ -685,3 +685,23 @@ body{isolation:isolate}
  .ambient-field>i{inset:-18% -39%}
 }
 
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .ambient-field>i:nth-child(1){translate:calc(var(--cursor-x,0)*52px) calc(var(--cursor-y,0)*33px)}
+ .ambient-field>i:nth-child(2){translate:calc(var(--cursor-x,0)*-40px) calc(var(--cursor-y,0)*-24px)}
+ .ambient-field>i:nth-child(3){translate:calc(var(--cursor-x,0)*83px) calc(var(--cursor-y,0)*51px)}
+ .ambient-field::after{
+   content:"";
+   position:absolute;
+   left:50%;
+   top:50%;
+   width:clamp(480px,64vw,1250px);
+   aspect-ratio:1.36;
+   transform:translate3d(calc(-50% + var(--cursor-x,0)*36vw),calc(-50% + var(--cursor-y,0)*34vh),0);
+   background:radial-gradient(ellipse closest-side,#ac201636, #6d121324 46%,transparent 100%);
+   opacity:0;
+   transition:opacity .48s ease;
+ }
+ .ambient-field.pointer-active::after{opacity:1}
+ .page-hidden .ambient-field::after,html:has(dialog[open]) .ambient-field::after{opacity:0}
+}
+

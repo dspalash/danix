@@ -60,7 +60,6 @@ trailer.after(buffers[1]);
 let active=null,current=-1,list=[],chapter=-1,visible=null,pending=null,raf=0;
 let introEnd=0,reduced=motion.matches,reeling=false;
 let onScreen=false,paused=motion.matches||!!conn?.saveData||measuredSpeed()<1.25;
-let x=0,y=0,tx=0,ty=0;
 let progressPaint=0;
 function ui(){
   toggle.innerHTML=paused?icon('play'):'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>';
@@ -175,12 +174,6 @@ function run(now){
       chapterBtns[chapter].style.setProperty('--p',visible.currentTime/visible.duration);
     }
   }
-  if(!motion.matches&&(Math.abs(tx-x)>.02||Math.abs(ty-y)>.02)){
-    x+=(tx-x)*.075;y+=(ty-y)*.075;
-    stage.style.setProperty('--mx',x+'px');stage.style.setProperty('--my',y+'px');
-    stage.style.setProperty('--yaw',x*.064+'deg');
-    stage.style.setProperty('--pitch',-y*.065+'deg');
-  }
   raf=requestAnimationFrame(run);
 }
 chapterBtns.forEach((b,i)=>{
@@ -206,8 +199,7 @@ function syncPreference(){
   if(reduced===motion.matches)return;
   reduced=motion.matches;
   if(reduced){
-    x=y=tx=ty=0;
-    for(const prop of ['--mx','--my','--yaw','--pitch','--scroll'])stage.style.removeProperty(prop);
+    stage.style.removeProperty('--scroll');
   }
   paused=reduced;ui();syncFilm();
 }
@@ -218,10 +210,61 @@ new IntersectionObserver(([e])=>{
   if(!onScreen)releaseBackdrop();
 },{threshold:.15}).observe(hero);
 document.addEventListener('visibilitychange',syncFilm);
-hero.onpointermove=e=>{
-  if(e.pointerType==='mouse'){tx=(.5-e.clientX/innerWidth)*72;ty=(.5-e.clientY/innerHeight)*52}
-};
-hero.onpointerleave=()=>{tx=ty=0};
+
+const desktopPointer=matchMedia('(hover: hover) and (pointer: fine)');
+const atmosphere=$('.ambient-field');
+let pointerFrame=0,lastPointerFrame=0;
+let pointerX=0,pointerY=0,targetX=0,targetY=0;
+
+function paintPointer(){
+  atmosphere.style.setProperty('--cursor-x',pointerX.toFixed(3));
+  atmosphere.style.setProperty('--cursor-y',pointerY.toFixed(3));
+  stage.style.setProperty('--mx',(-pointerX*34).toFixed(2)+'px');
+  stage.style.setProperty('--my',(-pointerY*22).toFixed(2)+'px');
+  stage.style.setProperty('--yaw',(-pointerX*2.1).toFixed(2)+'deg');
+  stage.style.setProperty('--pitch',(pointerY*1.35).toFixed(2)+'deg');
+}
+function followPointer(now){
+  const delta=lastPointerFrame?Math.min(40,now-lastPointerFrame):16;
+  lastPointerFrame=now;
+  const ease=1-Math.exp(-delta/140);
+  pointerX+=(targetX-pointerX)*ease;
+  pointerY+=(targetY-pointerY)*ease;
+  if(Math.abs(pointerX-targetX)+Math.abs(pointerY-targetY)<.002){
+    pointerX=targetX;
+    pointerY=targetY;
+    pointerFrame=lastPointerFrame=0;
+  }else{
+    pointerFrame=requestAnimationFrame(followPointer);
+  }
+  paintPointer();
+}
+function queuePointer(){
+  if(!pointerFrame)pointerFrame=requestAnimationFrame(followPointer);
+}
+function settlePointer(){
+  atmosphere.classList.remove('pointer-active');
+  targetX=targetY=0;
+  if(pointerX||pointerY)queuePointer();
+}
+function resetPointer(){
+  cancelAnimationFrame(pointerFrame);
+  pointerFrame=lastPointerFrame=0;
+  targetX=targetY=pointerX=pointerY=0;
+  atmosphere.classList.remove('pointer-active');
+  paintPointer();
+}
+window.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!desktopPointer.matches||motion.matches||dialog.open)return;
+  targetX=e.clientX/innerWidth*2-1;
+  targetY=e.clientY/innerHeight*2-1;
+  atmosphere.classList.add('pointer-active');
+  queuePointer();
+},{passive:true});
+window.addEventListener('pointerout',e=>{if(!e.relatedTarget)settlePointer()},{passive:true});
+window.addEventListener('blur',resetPointer);
+motion.addEventListener('change',resetPointer);
+desktopPointer.addEventListener('change',resetPointer);
 const particles=motion.matches?0:handheld.matches?18:36;
 for(let i=0;i<particles;i++){
   const p=document.createElement('i'),sz=.8+Math.random()*2.3;
