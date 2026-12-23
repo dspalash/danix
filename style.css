@@ -1,6 +1,6 @@
 @font-face{font-family:Manrope;src:url(assets/lat.woff2);font-weight:400 800;font-display:swap}
 @font-face{font-family:Manrope;src:url(assets/cyr.woff2);font-weight:400 800;font-display:swap;unicode-range:U+0400-052F,U+2116}
-:root{--red:#ff4129;--paper:#f8f7f3;--pad:max(5.3vw,calc((100vw - 1690px)/2));--ease:cubic-bezier(.2,.75,.2,1);background:#090909;color:var(--paper);scroll-behavior:smooth;scroll-padding-top:58px;font:550 16px Manrope,Arial,sans-serif;color-scheme:dark}
+:root{--red:#ff6427;--paper:#fbf4eb;--pad:max(5.3vw,calc((100vw - 1690px)/2));--ease:cubic-bezier(.2,.75,.2,1);background:#090807;color:var(--paper);scroll-behavior:smooth;scroll-padding-top:58px;font:550 16px Manrope,Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 a,button{color:inherit;font:inherit;text-decoration:none;border:0;padding:0;cursor:pointer;background:none;transition:color .3s,background-color .3s,border-color .3s,transform .45s var(--ease);-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
@@ -383,11 +383,6 @@ header.scrolled nav{left:0}
 nav a:before{content:"";position:absolute;top:50%;left:-12px;width:6px;height:6px;background:var(--red);opacity:0;pointer-events:none;transform:translate(-3px,-50%) skew(-10deg) scale(.65);transition:opacity .2s ease,transform .28s var(--ease)}
 nav a.current:before{opacity:1;transform:translate(0,-50%) skew(-10deg) scale(1)}
 #about,#contact,#works{position:relative;isolation:isolate}
-#about:before,#works:before,#contact:before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;left:0;width:72%;height:min(100%,620px);background:radial-gradient(ellipse closest-side,#ff381d33,transparent);animation:ambient 9s ease-in-out infinite alternate}
-#about:not(.ambient-visible):before,#works:not(.ambient-visible):before,#contact:not(.ambient-visible):before{animation-play-state:paused}
-#works:before{animation-delay:-6s}
-#contact:before{animation-delay:-3s}
-@keyframes ambient{from{transform:translateX(-12%);opacity:.35}to{transform:translateX(34%);opacity:1}}
 .backdrop{transition:opacity .28s linear}
 .stage.live .backdrop.show{opacity:1}
 .stage.scene-selected .cover{opacity:0}
@@ -462,7 +457,6 @@ nav a.current:before{opacity:1;transform:translate(0,-50%) skew(-10deg) scale(1)
  .stage .sparks i:nth-child(5n){animation-name:near;box-shadow:0 0 9px 1px #f42}
  .stage .veil:after{inset:-12% -10%;animation:flare 8s ease-in-out infinite alternate}
  .stage.paused :is(.media,.sparks,.sparks i,.cover),.stage.paused .veil:after{animation-play-state:paused}
- #works:before,#about:before,#contact:before{animation-name:ambientDrift;animation-duration:7.5s}
 }
 @keyframes camera{
  0%,100%{translate:0 0;rotate:0deg}
@@ -474,7 +468,6 @@ nav a.current:before{opacity:1;transform:translate(0,-50%) skew(-10deg) scale(1)
 @keyframes crosswind{0%,100%{opacity:0}30%{opacity:.95}55%{transform:translate(-60px,-80px)}100%{transform:translate(-155px,-145px)}}
 @keyframes near{0%,100%{opacity:0}38%{opacity:.82}100%{transform:translate(132px,-245px) scale(1.5)}}
 @keyframes flare{0%{opacity:.45;transform:translate(-6%,7%)}50%{opacity:1;transform:translate(5%,-7%)}100%{opacity:.7;transform:translate(1%,3%)}}
-@keyframes ambientDrift{0%{transform:translate(-11%,-4%);opacity:.4}55%{transform:translate(13%,8%);opacity:1}100%{transform:translate(35%,-6%);opacity:.66}}
 @media(orientation:portrait){
  .stage{--drift-x:4.6vw;--drift-y:1.6svh}
  .stage .media{transform-origin:50% 26%}
@@ -503,7 +496,7 @@ header::before{
  inset:0 0 auto;
  height:calc(100% + 54px);
  pointer-events:none;
- background:linear-gradient(180deg,#120a0bf7,#331310c7 44%,#36141054 75%,transparent);
+ background:linear-gradient(180deg,#120b06f7,#341a0bc7 44%,#361b0a4d 75%,transparent);
  opacity:.44;
  transform-origin:top;
  transition:transform .34s var(--ease),opacity .3s ease,height .28s var(--ease);
@@ -566,7 +559,7 @@ header .talk,header.scrolled .talk{margin:0}
  letter-spacing:-.065em;
  font-weight:680;
 }
-.spotlight #reelTitle span{color:#ff7d64}
+.spotlight #reelTitle span{color:#ffae63}
 @media(max-width:960px){.spotlight{--reel-width:100%}}
 @media(max-height:540px) and (orientation:landscape){
  .spotlight{--reel-width:calc((100svh - 136px)*16/9);padding-block:20px}
@@ -611,4 +604,91 @@ dialog[open]{inset:0;height:100dvh}
 @media(max-width:650px){
  .viewer .top .caption{max-width:75%;font-size:12px}
  .viewer .inquire{display:none}
+}
+
+/* Warm light and fluted texture, independent of the video player. */
+#about{background:#120a07}
+#works{background:#0d0806}
+#contact{background:#110905}
+.spotlight{background:radial-gradient(ellipse at 55% 44%,#8f390b55,transparent 74%)}
+.ambient-field{
+ position:absolute;
+ z-index:-1;
+ inset:0 0 auto;
+ height:min(100%,920px);
+ overflow:hidden;
+ pointer-events:none;
+ isolation:isolate;
+ mask-image:linear-gradient(180deg,transparent 0%,#000 17%,#000 69%,transparent 100%);
+}
+.ambient-field>i{
+ position:absolute;
+ display:block;
+ width:120%;
+ height:112%;
+ left:-10%;
+ top:-6%;
+ animation-play-state:paused;
+}
+.ambient-field>i:first-child{
+ background:
+  radial-gradient(ellipse 36% 29% at 60% 55%,#ffe1a882,#ff9e31a6 34%,#d14d0e96 53%,#6d1b096b 69%,transparent 89%),
+  radial-gradient(ellipse 40% 46% at 81% 36%,#b9460d87,transparent 76%);
+ animation-name:amber-drift;
+ animation-duration:8s;
+ animation-timing-function:ease-in-out;
+ animation-iteration-count:infinite;
+ animation-direction:alternate;
+}
+.ambient-field>i:nth-child(2){
+ background:
+  radial-gradient(ellipse 39% 22% at 29% 64%,#ffb85c8c,#e8671496 35%,#96310c82 55%,transparent 86%),
+  radial-gradient(ellipse 29% 39% at 19% 30%,#a7350d75,transparent 82%);
+ animation-name:copper-drift;
+ animation-duration:10s;
+ animation-timing-function:ease-in-out;
+ animation-iteration-count:infinite;
+ animation-direction:alternate;
+}
+.ambient-field::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ opacity:.55;
+ background:repeating-linear-gradient(90deg,#10050155 0,#1407020a 3px,#ff9b4b26 5px,#08030282 7px,#10050155 9px);
+ mask-image:radial-gradient(ellipse at 60% 51%,#000 15%,#0008 43%,transparent 73%);
+}
+.ambient-field.ambient-visible>i{animation-play-state:running}
+html:has(dialog[open]) .ambient-field>i{animation-play-state:paused}
+@keyframes amber-drift{
+ 0%{transform:translate3d(13%,-11%,0) rotate(-14deg) scale(1.08);opacity:.58}
+ 48%{transform:translate3d(-10%,7%,0) rotate(7deg) scale(1.25);opacity:.92}
+ 100%{transform:translate3d(-24%,1%,0) rotate(18deg) scale(1.13);opacity:.67}
+}
+@keyframes copper-drift{
+ 0%{transform:translate3d(-21%,0,0) rotate(11deg) scale(1.2);opacity:.65}
+ 56%{transform:translate3d(3%,-14%,0) rotate(-9deg) scale(1.04);opacity:.94}
+ 100%{transform:translate3d(24%,8%,0) rotate(-14deg) scale(1.15);opacity:.7}
+}
+.stage .ambient-field{
+ z-index:0;
+ height:100%;
+ opacity:.64;
+ mask-image:linear-gradient(115deg,transparent 12%,#0004 35%,#000 82%);
+}
+.stage .sparks{z-index:1}
+#about .ambient-field{opacity:.72}
+#works .ambient-field{opacity:.52}
+#contact .ambient-field{opacity:.91}
+#works .ambient-field>i{animation-delay:-4s}
+#contact .ambient-field>i{animation-delay:-6s}
+@media(max-width:800px){
+ .ambient-field{height:min(100%,760px)}
+ .stage .ambient-field{
+  opacity:.66;
+  mask-image:linear-gradient(180deg,transparent 7%,#0002 35%,#000 69%,#0006 100%);
+ }
+ .ambient-field::after{
+  background:repeating-linear-gradient(90deg,#12070340 0,transparent 2px,#ffac6620 4px,#09040270 6px);
+ }
 }

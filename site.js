@@ -255,8 +255,8 @@ ui();scrollEffects();
 
 const ambientObserver=new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.classList.toggle('ambient-visible',entry.isIntersecting);
-},{rootMargin:'96px 0px'});
-sections.forEach(section=>ambientObserver.observe(section));
+});
+$$('.ambient-field').forEach(field=>ambientObserver.observe(field));
 const dateText=w=>w.date?new Intl.DateTimeFormat('ru',{month:'long',year:'numeric'}).format(new Date(w.date+'-12')).replace(/\s*г\.$/,''):'';
 function stopClip(){if(active){active.pause();active=null}}
 
