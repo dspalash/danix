@@ -25,12 +25,13 @@ function filmSrc(){
   const speed=measuredSpeed();
   if(conn?.saveData||speed<2)return assetBase+'reel-360.mp4';
   if(speed<5)return assetBase+'reel-540.mp4';
-  if(handheld.matches||speed<9)return assetBase+'reel-mobile.mp4';
+  if(speed<9)return assetBase+'reel-mobile.mp4';
   return assetBase+'film.mp4';
 }
 function startFeature(){
   stopClip();
   const source=filmSrc();
+  feature.poster=startFilm.querySelector('img').src||assetBase+'watch.webp';
   if(feature.getAttribute('src')!==source)feature.src=source;
   feature.hidden=false;
   startFilm.hidden=true;
@@ -69,6 +70,10 @@ function animating(){return !reeling&&feature.paused&&onScreen&&!paused&&!dialog
 function sceneSrc(index){
   const scene=chapterBtns[index].dataset.scene;
   const speed=measuredSpeed();
+  if(index===0){
+    if(conn?.saveData||speed<2.5)return assetBase+'opening-lite.mp4';
+    return assetBase+(speed<6?'opening-web.mp4':'opening-hd.mp4');
+  }
   const suffix=conn?.saveData||speed<2.5?'-mobile':speed<7?'-web':'';
   return assetBase+scene+suffix+'.mp4';
 }
@@ -210,6 +215,61 @@ new IntersectionObserver(([e])=>{
   if(!onScreen)releaseBackdrop();
 },{threshold:.15}).observe(hero);
 document.addEventListener('visibilitychange',syncFilm);
+
+// Only this decorative layer responds to the pointer.
+const cursorMode=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+let cursorLayer=null,cursorPoint=null,cursorFrame=0,cursorNext=null,lastEmber=null,emberIndex=0;
+const cursorEmbers=[];
+
+function createCursorLayer(){
+  cursorLayer=document.createElement('div');
+  cursorLayer.className='cursor-effects';
+  cursorLayer.setAttribute('aria-hidden','true');
+  cursorPoint=document.createElement('i');
+  cursorPoint.className='cursor-ring';
+  cursorLayer.append(cursorPoint);
+  for(let i=0;i<5;i++){
+    const dot=document.createElement('i');
+    dot.className='cursor-ember';
+    cursorEmbers.push(dot);
+    cursorLayer.append(dot);
+  }
+  document.body.append(cursorLayer);
+}
+function hideCursor(){
+  cancelAnimationFrame(cursorFrame);
+  cursorFrame=0;
+  lastEmber=null;
+  cursorLayer?.classList.remove('cursor-visible');
+}
+function paintCursor(time){
+  cursorFrame=0;
+  const {x,y,interactive}=cursorNext;
+  if(!cursorLayer)createCursorLayer();
+  cursorPoint.style.translate=x+'px '+y+'px';
+  cursorLayer.classList.toggle('over-control',interactive);
+  cursorLayer.classList.add('cursor-visible');
+  if(!lastEmber){
+    lastEmber={x,y,time};
+  }else if(!interactive&&time-lastEmber.time>45&&Math.hypot(x-lastEmber.x,y-lastEmber.y)>30){
+    const ember=cursorEmbers[emberIndex];
+    emberIndex=(emberIndex+1)%cursorEmbers.length;
+    ember.getAnimations().forEach(animation=>animation.cancel());
+    ember.style.translate=(x+lastEmber.x)*.5+'px '+(y+lastEmber.y)*.5+'px';
+    ember.animate([{opacity:.55,transform:'scale(1)'},{opacity:0,transform:'translateY(-8px) scale(.25)'}],
+                  {duration:420,easing:'ease-out'});
+    lastEmber={x,y,time};
+  }
+}
+window.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse'||!cursorMode.matches||dialog.open)return;
+  cursorNext={x:event.clientX,y:event.clientY,interactive:!!event.target.closest('a,button,input,video')};
+  if(!cursorFrame)cursorFrame=requestAnimationFrame(paintCursor);
+},{passive:true});
+window.addEventListener('pointerout',event=>{if(!event.relatedTarget)hideCursor()},{passive:true});
+window.addEventListener('blur',hideCursor);
+cursorMode.addEventListener('change',hideCursor);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideCursor()});
 
 const particles=motion.matches?0:handheld.matches?18:36;
 for(let i=0;i<particles;i++){

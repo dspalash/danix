@@ -23,7 +23,7 @@ nav a:hover:after,.reach a:hover:after,.end a:hover:after{transform:scaleX(1)}
 .stage,.media,.veil,.sparks{position:absolute;inset:0;pointer-events:none}
 .stage{z-index:-1;transform:translateY(var(--scroll,0px));background:radial-gradient(ellipse at 44% 52%,#98291b,#12070a 65%,#060507 90%)}
 .media>*{position:absolute;left:71%;top:47%;transform:translate(-50%,-50%);width:min(1920px,max(97vw,167svh));height:auto;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 92%,transparent),linear-gradient(transparent,#000 12%,#000 83%,transparent);mask-composite:intersect}
-.cover{filter:saturate(1.21);animation:breathe 16s ease-in-out infinite alternate}
+.cover{animation:breathe 16s ease-in-out infinite alternate}
 @keyframes breathe{to{transform:translate(-50%,-50%) scale(1.04)}}
 .backdrop{left:63%;opacity:0;transition:opacity .7s;width:min(1920px,max(110vw,184svh));mask-image:linear-gradient(90deg,transparent,#000 23%,#000 94%,transparent),linear-gradient(transparent 10%,#000 22%,#000 80%,transparent 90%);mask-composite:intersect}
 
@@ -685,8 +685,8 @@ body{isolation:isolate}
 }
 .stage .veil,.stage.live .veil{
  background:
-  linear-gradient(90deg,#0b0505dc 0%,#13070793 29%,#20080935 51%,transparent 80%),
-  linear-gradient(180deg,#10060769,transparent 26%,transparent 55%,#0b05055c 87%);
+  linear-gradient(90deg,#0b0505dc 0%,#14070693 29%,#1d080635 51%,transparent 80%),
+  linear-gradient(180deg,#10060569,transparent 26%,transparent 55%,#0b05045c 87%);
 }
 .sparks i{background:#ff7560;box-shadow:0 0 7px #e63929}
 .portfolioLink{background:#16060847;border-color:#efc7c262;backdrop-filter:none}
@@ -699,7 +699,7 @@ body{isolation:isolate}
 }
 @media(max-aspect-ratio:1/1),(max-width:640px){
  .stage .veil,.stage.live .veil{
-  background:linear-gradient(180deg,#10060880,transparent 15%,transparent 29%,#15080873 45%,#1307074f 64%,transparent 82%);
+  background:linear-gradient(180deg,#10060580,transparent 15%,transparent 29%,#15080673 45%,#1307064f 64%,transparent 82%);
  }
  .stage{mask-image:linear-gradient(180deg,#000 0%,#000 39%,#0006 64%,transparent 88%)}
  .ambient-field>i{inset:-18% -39%}
@@ -715,6 +715,32 @@ body{isolation:isolate}
  .reel:hover .disc,.startFilm:hover .disc{box-shadow:0 0 30px #ff412954}
  .chapters button:hover img{filter:brightness(1.12)}
  .skills button:hover:after{border-color:#ff9b8e}
+}
+
+.cursor-effects{display:none}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .cursor-effects{
+   display:block;
+   position:fixed;
+   inset:0;
+   z-index:12;
+   pointer-events:none;
+   opacity:0;
+   transition:opacity .2s ease;
+ }
+ .cursor-effects.cursor-visible{opacity:1}
+ html:has(dialog[open]) .cursor-effects{display:none}
+ .cursor-ring,.cursor-ember{position:absolute;top:0;left:0;border-radius:50%}
+ .cursor-ring{
+   width:32px;
+   height:32px;
+   margin:-16px;
+   border:1px solid #ff6b45a6;
+   box-shadow:0 0 15px #e5442840,inset 0 0 10px #d63b271e;
+   transition:scale .22s var(--ease),border-color .22s ease,box-shadow .22s ease;
+ }
+ .over-control .cursor-ring{scale:.68;border-color:#ffc9a16e;box-shadow:none}
+ .cursor-ember{width:3px;height:3px;margin:-1.5px;background:#ff784f;box-shadow:0 0 7px #f4482f;opacity:0}
 }
 
 
