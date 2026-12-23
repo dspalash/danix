@@ -253,10 +253,17 @@ addEventListener('scroll',queueScrollEffects,{passive:true});
 addEventListener('resize',queueScrollEffects);
 ui();scrollEffects();
 
-const ambientObserver=new IntersectionObserver(entries=>{
-  for(const entry of entries)entry.target.classList.toggle('ambient-visible',entry.isIntersecting);
+const revealObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    entry.target.classList.add('in-view');
+    revealObserver.unobserve(entry.target);
+  }
+},{threshold:.15});
+$$('#about .text,#about .skills,.workhead,#contact .reach').forEach(el=>revealObserver.observe(el));
+document.addEventListener('visibilitychange',()=>{
+  document.documentElement.classList.toggle('page-hidden',document.hidden);
 });
-$$('.ambient-field').forEach(field=>ambientObserver.observe(field));
 const dateText=w=>w.date?new Intl.DateTimeFormat('ru',{month:'long',year:'numeric'}).format(new Date(w.date+'-12')).replace(/\s*г\.$/,''):'';
 function stopClip(){if(active){active.pause();active=null}}
 
@@ -429,7 +436,8 @@ function goToFilm(){
   trip=requestAnimationFrame(tick);
 }
 
-const fullArtwork='https://palash1509.github.io/artwork/';
+const artworkOrigin=location.hostname.endsWith('.github.io')?location.origin:'https://dspalash.github.io';
+const fullArtwork=artworkOrigin+'/artwork/';
 let pendingPicture=null;
 function cancelPictureLoad(){
   if(!pendingPicture)return;
