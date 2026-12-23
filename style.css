@@ -6,7 +6,7 @@ a,button{color:inherit;font:inherit;text-decoration:none;border:0;padding:0;curs
 button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 svg,img{display:block}svg{width:22px;height:22px}
 [hidden]{display:none!important}
-header,.end,.workhead,.reach,.top,.controls,.filters,.railHead,.expandRow,.about,.logo,.talk,.quick,nav,.textplay,.reel,.inquire,.chapters button,.more{display:flex;align-items:center}
+header,.end,.workhead,.reach,.top,.controls,.filters,.railHead,.expandRow,.about,.logo,.talk,nav,.textplay,.reel,.inquire,.chapters button,.more{display:flex;align-items:center}
 header,.end,.workhead,.top,.railHead{justify-content:space-between}
 header{padding:0 var(--pad);position:fixed;inset:0 0 auto;z-index:8;font-size:15px;font-weight:650}
 .logo{gap:2px;align-items:flex-end}.logo svg{width:clamp(104px,8.9vw,162px);height:auto;aspect-ratio:572/96;overflow:visible}
@@ -15,8 +15,7 @@ nav{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(24px,3.2vw,6
 nav a,.reach>a:not(.talk),.end>a:not(.logo){position:relative}
 nav a:after,.reach>a:not(.talk):after,.end>a:not(.logo):after{content:"";height:1px;background:currentColor;position:absolute;bottom:-5px;left:0;right:0;transform:scaleX(0);transition:transform .4s var(--ease);transform-origin:left}
 nav a:hover:after,.reach a:hover:after,.end a:hover:after{transform:scaleX(1)}
-.quick{margin-right:auto;margin-left:28px;gap:6px;display:none}.quick svg,.textplay svg{width:17px;color:var(--red)}
-.scrolled .quick{display:flex}
+.textplay svg{width:17px;color:var(--red)}
 .talk{background:var(--paper);color:#0b0a09;gap:14px;border-radius:50px;padding:14px 22px;font-weight:750;letter-spacing:-.02em}
 .talk svg,.inquire svg{width:18px;height:18px}
 .talk:hover{background:var(--red);color:white;transform:translateY(-2px)}
@@ -116,7 +115,7 @@ dialog::backdrop{background:#000}
 
 @media(max-width:1100px){
 :root{--pad:4.6vw}
-nav{gap:24px}.quick{margin-left:18px}header{font-size:14px}.talk{padding:12px 16px}
+nav{gap:24px}header{font-size:14px}.talk{padding:12px 16px}
 .rail{gap:2vw}.railHead{flex-direction:column;align-items:start;justify-content:center;gap:10px}.railHead span{display:none}
 .rail{grid-template-columns:auto 1fr}.chapters button{padding-top:12px}.chapters small{font-size:12px}
 .chapters button img{width:42%}
@@ -133,9 +132,9 @@ header.scrolled nav{left:56%}nav{gap:16px}
 .menu{height:44px;width:40px;display:grid;align-content:center;justify-items:center;gap:6px;margin-right:-7px}
 .menu i{display:block;height:1.5px;width:24px;background:#fff;transition:transform .35s}
 .open .menu i:nth-child(1){transform:translateY(3.75px) rotate(45deg)}.open .menu i:nth-child(2){transform:translateY(-3.75px) rotate(-45deg)}
-.talk{margin-left:auto;gap:8px;font-size:13px;padding:11px 14px}.quick{margin:0}.talk svg{width:16px;height:16px}
+.talk{margin-left:auto;gap:8px;font-size:13px;padding:11px 14px}.talk svg{width:16px;height:16px}
 .logo svg{width:94px}
-header.scrolled .talk{display:none}header.scrolled .quick{margin-left:auto;margin-right:6px}
+header.scrolled .talk{display:none}
 .chapters button{flex-direction:column;align-items:start;gap:6px}
 .chapters button img{width:100%;max-width:none}
 .chapters button span{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:4px}
@@ -278,16 +277,13 @@ header.scrolled .talk svg{display:block;width:16px;height:16px}
 .skills button:hover span{color:#ff654f}
 .end{justify-content:space-between}
 header.scrolled .logo{display:none}
-header.scrolled .quick{margin-left:0}
 header.scrolled nav{left:50%}
-@media(min-width:801px) and (max-width:980px){header.scrolled .quick{margin-right:0}}
 @media(max-width:1100px){
 .cardline{flex-direction:column;gap:4px}
 #about{gap:36px}
 }
 @media(max-width:800px){
 header.scrolled nav{left:0}
-header.scrolled .quick{margin-right:auto}
 .end span{display:block;text-transform:none;letter-spacing:0;font-size:14px}
 .eyebrow{line-height:1.35}
 }
@@ -387,9 +383,9 @@ header.scrolled .quick{margin-right:auto}
 
 nav a:before{content:"";position:absolute;top:50%;left:-12px;width:6px;height:6px;background:var(--red);opacity:0;pointer-events:none;transform:translate(-3px,-50%) skew(-10deg) scale(.65);transition:opacity .2s ease,transform .28s var(--ease)}
 nav a.current:before{opacity:1;transform:translate(0,-50%) skew(-10deg) scale(1)}
-.quick.current{color:var(--red)}
 #about,#contact,#works{position:relative;isolation:isolate}
 #about:before,#works:before,#contact:before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;left:0;width:72%;height:min(100%,620px);background:radial-gradient(ellipse closest-side,#ff381d33,transparent);animation:ambient 9s ease-in-out infinite alternate}
+#about:not(.ambient-visible):before,#works:not(.ambient-visible):before,#contact:not(.ambient-visible):before{animation-play-state:paused}
 #works:before{animation-delay:-6s}
 #contact:before{animation-delay:-3s}
 @keyframes ambient{from{transform:translateX(-12%);opacity:.35}to{transform:translateX(34%);opacity:1}}
@@ -448,9 +444,6 @@ nav a.current:before{opacity:1;transform:translate(0,-50%) skew(-10deg) scale(1)
 @media(max-width:530px){
  header .talk{display:flex;font-size:0;gap:0;padding:10px;line-height:0}
  header .talk svg{display:block;width:16px;height:16px}
-}
-@media(max-width:359px){
- header .quick{font-size:13px}
 }
 #reelTitle{white-space:nowrap;font-size:clamp(30px,5.3vw,102px)}
 @media(max-width:800px){#reelTitle{font-size:9.6vw}}
@@ -522,17 +515,14 @@ header::before{
 header.scrolled::before{opacity:1}
 header .logo,header.scrolled .logo{display:flex;justify-self:start}
 .headerActions{display:flex;align-items:center;justify-self:end;gap:8px}
-header :is(.talk,.quick),header.scrolled :is(.talk,.quick){margin:0}
+header .talk,header.scrolled .talk{margin:0}
 
 @media(min-width:801px){
  header nav,header.scrolled nav{position:static;transform:none}
- header .quick,header.scrolled .quick{display:none}
 }
 @media(max-width:800px){
  :root{--header-height:calc(68px + env(safe-area-inset-top))}
- header .quick,header.scrolled .quick{
-   display:flex;justify-content:center;gap:4px;min-height:44px;font-size:14px;
- }
+ body>header,body>header.scrolled,body>header.open{grid-template-columns:1fr auto}
  header .talk,header.scrolled .talk{display:flex;font-size:0;gap:0;padding:10px;line-height:0}
  header .talk svg,header.scrolled .talk svg{display:block;width:16px;height:16px}
  header nav,header.scrolled nav{
