@@ -237,7 +237,16 @@ header.scrolled .talk{font-size:13px}
 .filters{grid-row:1;grid-column:2;justify-self:end;align-self:end;position:sticky;top:var(--bar);z-index:4;padding:14px 0 4px}
 .gallery,.expandRow{grid-column:1/-1}
 .gallery{margin-top:40px}
-.filters:before{content:'';position:absolute;inset:-1px 0 -7px;z-index:-1;background:#090909;box-shadow:0 0 0 100vmax #090909;clip-path:inset(0 -100vmax);opacity:0;transition:opacity .18s}
+.filters:before{
+ content:'';
+ position:absolute;
+ inset:-13px calc(-1 * var(--pad)) -20px;
+ z-index:-1;
+ pointer-events:none;
+ background:linear-gradient(180deg,#431c16d9 0%,#54251cf0 34%,#351714e6 68%,transparent 100%);
+ opacity:0;
+ transition:opacity .24s ease;
+}
 .filters.docked:before{opacity:1}
 .tile{scroll-margin-top:74px}
 @media(max-width:1100px){
@@ -354,7 +363,7 @@ header.scrolled .quick{margin-right:auto}
 #worksTitle{font-size:clamp(70px,7.2vw,150px);letter-spacing:-.065em}
 #worksTitle sup{display:inline-block;vertical-align:top;font-size:.23em;letter-spacing:-.05em;margin:.46em 0 0 .56em;color:var(--red)}
 .filters{gap:8px;padding:12px 0 8px}
-.filters button{padding:13px clamp(16px,1.45vw,32px);border-radius:50px;background:#171414b3;color:#e3dddd;border:1px solid #ffffff35;font-size:clamp(15px,1.1vw,22px)}
+.filters button{padding:13px clamp(16px,1.45vw,32px);border-radius:50px;background:linear-gradient(150deg,#71372b77,#3c201e8c);color:#f1e4df;border:1px solid #e9a08e66;font-size:clamp(15px,1.1vw,22px)}
 .filters button sup{color:#aaa;font-size:.7em}
 .filters button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 32px #ff34161f}
 .filters button[aria-pressed=true] sup{color:white}
@@ -525,12 +534,13 @@ header::before{
  inset:0 0 auto;
  height:calc(100% + 54px);
  pointer-events:none;
- background:linear-gradient(180deg,#090808eb,#0908089c 48%,#09080835 77%,transparent);
- opacity:.82;
+ background:linear-gradient(180deg,#120a0bf7,#331310c7 44%,#36141054 75%,transparent);
+ opacity:.44;
  transform-origin:top;
- transition:transform .34s var(--ease),opacity .3s ease;
+ transition:transform .34s var(--ease),opacity .3s ease,height .28s var(--ease);
 }
 header.scrolled::before{opacity:1}
+body:has(.filters.docked) header:not(.open)::before{height:calc(100% + 11px)}
 header .logo,header.scrolled .logo{display:flex;justify-self:start}
 .headerActions{display:flex;align-items:center;justify-self:end;gap:8px}
 header :is(.talk,.quick),header.scrolled :is(.talk,.quick){margin:0}
