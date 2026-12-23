@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>DANIX — Даниил Палаш, AI-креатор, моушн- и графический дизайнер</title>
+<meta name="description" content="Портфолио Даниила Палаша. AI-креатор и дизайнер. Ролики, постеры и обложки. Смотреть AI шоурил 2026 и архив работ.">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="assets/cover.webp" as="image" media="(min-width: 801px)"><link rel="preload" href="assets/mobile.webp" as="image" media="(max-width: 800px)">
+<link rel="stylesheet" href="style.css">
+<script defer src="works.js"></script><script defer src="site.js"></script>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" fill="none" stroke-width="1.7"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10 21 3Q23 2 22 6L19 20Q18.8 22 17 21L10 16Q9 15 10 14L18 7 7 14 2 12Q0 11 2 10"/></symbol>
+<symbol id="word" viewBox="0 0 572 96"><g fill="currentColor" transform="translate(12 0) skewX(-7)">
+<path fill-rule="evenodd" d="M0 0H70C139 0 139 96 70 96H0ZM35 27V69H65C95 69 95 27 65 27Z"/>
+<path fill-rule="evenodd" d="M113 96 166 0H207L259 96H220L212 80H160L152 96ZM172 56H200L186 26Z"/>
+<path d="M263 96V0H297L350 52V0H384V96H352L297 43V96ZM393 0H428V96H393ZM431 0H476L497 26L519 0H562L519 47L564 96H518L496 68L472 96H428L473 47Z"/>
+</g></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.8a1.5 1.5 0 0 1 2.25-1.3l12.2 7.2a1.5 1.5 0 0 1 0 2.6l-12.2 7.2A1.5 1.5 0 0 1 6 19.2Z"/></symbol>
+</defs></svg>
+<header>
+  <a class="logo" href="#home" aria-label="DANIX, наверх"><svg><use href="#word"/></svg><i></i><svg class="toTop" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 12 4 20 12M12 4V21" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+  <button class="quick" data-reel="0"><svg><use href="#play"/></svg>Шоурил</button>
+  <nav id="nav" aria-label="Разделы"><a href="#showreel">Шоурил</a><a href="#about">Обо мне</a><a href="#works">Архив</a><a href="#contact">Контакты</a></nav>
+  <a class="talk" aria-label="Обсудить проект в Telegram" href="https://t.me/daniiIka" target="_blank" rel="noopener">Обсудить проект <svg><use href="#send"/></svg></a>
+  <button class="menu" aria-label="Меню" aria-controls="nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main>
+<section id="home" class="hero" aria-label="AI шоурил 2026">
+  <div class="stage" aria-hidden="true">
+    <div class="media"><img class="cover" srcset="assets/mobile.webp 1280w, assets/cover.webp 1920w" sizes="(max-width:800px) 420px, 1920px" src="assets/cover.webp" alt="" fetchpriority="high"><video id="trailer" muted playsinline preload="none" disablepictureinpicture></video></div>
+    <div class="veil"></div><div class="sparks"></div>
+  </div>
+  <div class="intro">
+    <p class="eyebrow">AI-креатор, моушн- и графический дизайнер</p>
+    <h1>Даниил<br>Палаш<span>.</span></h1>
+    <div class="actions"><button class="reel" data-reel="0"><span class="disc"><svg><use href="#play"/></svg></span><span>Смотреть шоурил</span></button><a class="portfolioLink" href="#works">Архив</a></div>
+  </div>
+  <div class="rail">
+    <div class="railHead"><span>AI шоурил <b>/</b> 2026</span><button class="toggle" aria-label="Приостановить фон"></button></div>
+    <div class="chapters" role="group" aria-label="Выбрать фоновую сцену">
+      <button data-scene="part0" data-start="4.32" aria-pressed="false"><img src="assets/jump0.webp" alt=""><span>Кино</span></button>
+      <button data-scene="part1" data-start="37.12" aria-pressed="false"><img src="assets/jump1.webp" alt=""><span>Продукт</span></button>
+      <button data-scene="part2" data-start="51" aria-pressed="false"><img src="assets/jump2.webp" alt=""><span>Спорт</span></button>
+      <button data-scene="social" data-start="53.125" aria-pressed="false"><img src="assets/social.webp" alt=""><span>Соцсети</span></button>
+      <button data-scene="part3" data-start="75" aria-pressed="false"><img src="assets/jump3.webp" alt=""><span>Мульт</span></button>
+    </div>
+  </div>
+</section>
+<section class="spotlight" id="showreel" aria-labelledby="reelTitle">
+  <div class="reelHeader">
+    <h2 id="reelTitle">AI шоурил 2026<span>.</span></h2>
+  </div>
+  <div class="cinema">
+    <button class="startFilm" aria-label="Смотреть полный шоурил с начала">
+      <img data-src="assets/watch.webp" alt="">
+      <span class="disc"><svg><use href="#play"/></svg></span>
+    </button>
+    <video id="feature" playsinline controls preload="none" hidden aria-label="AI шоурил 2026"></video>
+  </div>
+</section>
+
+
+
+<section id="about" class="section">
+  <div class="text">
+    <p class="eyebrow">Обо мне</p>
+    <h2>Даниил Палаш<span>.</span></h2>
+    <p>Я AI-креатор, моушн- и графический дизайнер. Делаю ролики для брендов и событий, рисую постеры и обложки. Иногда превращаю личные истории в мультфильмы.</p>
+    <button class="textplay" data-reel="0"><svg><use href="#play"/></svg> Смотреть шоурил с начала</button>
+  </div>
+  <div class="skills">
+    <button data-reel="0" aria-label="AI-креатор — смотреть шоурил"><span>AI-креатор</span><small>Придумываю сцены и персонажей, генерирую кадры, анимирую их и собираю в цельную историю.</small></button>
+    <button data-category="1"><span>Моушн-дизайн</span><small>Анимирую логотипы и интерфейсы, работаю с 2D и 3D, делаю заставки и игровые трейлеры.</small></button>
+    <button data-category="2"><span>Графический дизайн</span><small>Работаю с типографикой, цветом и композицией в афишах, рекламных макетах и обложках.</small></button>
+  </div>
+</section>
+<section id="works" class="section" aria-labelledby="worksTitle">
+  <div class="workhead"><h2 id="worksTitle">Архив<span>.</span><sup>175</sup></h2>
+    <div class="filters" role="group" aria-label="Направления"></div>
+  </div>
+  <div class="gallery"></div>
+  <div class="expandRow"><button class="more"></button><button class="collapse" hidden>Свернуть</button></div>
+</section>
+<footer id="contact" class="section">
+  <p class="eyebrow">Контакты</p>
+  <h2>Обсудим проект<span>?</span></h2>
+  <div class="reach"><a class="talk" href="https://t.me/daniiIka" target="_blank" rel="noopener">Написать в Telegram <svg><use href="#send"/></svg></a><a href="https://wa.me/79535580082" target="_blank" rel="noopener">WhatsApp</a><a href="https://vk.com/cgshnikk" target="_blank" rel="noopener">ВКонтакте</a></div>
+  <div class="end"><span>© Даниил Палаш, 2026</span><a href="#home">Наверх</a></div>
+</footer>
+</main>
+<dialog aria-label="Просмотр работы"><div class="viewer">
+  <div class="top"><span class="caption"></span><a class="inquire" href="https://t.me/daniiIka" target="_blank" rel="noopener">Обсудить проект <svg><use href="#send"/></svg></a><button class="close" aria-label="Закрыть"></button></div>
+  <div class="screen"></div>
+  <div class="controls"><button class="prev" aria-label="Назад"><svg><use href="#chevron"/></svg></button><span class="position"></span><button class="next" aria-label="Вперёд"><svg><use href="#chevron"/></svg></button></div>
+</div></dialog>
+</body></html>
