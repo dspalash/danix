@@ -203,9 +203,6 @@ toggle.onclick=()=>{
 function syncPreference(){
   if(reduced===motion.matches)return;
   reduced=motion.matches;
-  if(reduced){
-    stage.style.removeProperty('--scroll');
-  }
   paused=reduced;ui();syncFilm();
 }
 motion.addEventListener('change',syncPreference);
@@ -217,7 +214,7 @@ new IntersectionObserver(([e])=>{
 document.addEventListener('visibilitychange',syncFilm);
 
 // Fade light in place without moving the gradient centers or the interface.
-const ambientField=$('.ambient-field'),heroVeil=$('.stage .veil');
+const ambientField=$('.ambient-field');
 let lightFrame=0,lightX=.5,lightY=.5;
 
 function paintLight(){
@@ -227,22 +224,19 @@ function paintLight(){
   ambientField.classList.add('light-reactive');
   ambientField.style.setProperty('--light-left',left);
   ambientField.style.setProperty('--light-right',right);
-  if(onScreen){
-    heroVeil.classList.add('light-reactive');
-    heroVeil.style.setProperty('--light-left',left);
-    heroVeil.style.setProperty('--light-right',right);
-  }
 }
 function clearLight(){
   cancelAnimationFrame(lightFrame);
   lightFrame=0;
-  for(const layer of [ambientField,heroVeil]){
-    layer.style.removeProperty('--light-left');
-    layer.style.removeProperty('--light-right');
-  }
+  ambientField.style.removeProperty('--light-left');
+  ambientField.style.removeProperty('--light-right');
 }
 window.addEventListener('pointermove',event=>{
   if(event.pointerType!=='mouse'||dialog.open)return;
+  if(event.clientY<hero.getBoundingClientRect().bottom){
+    if(lightFrame||ambientField.style.getPropertyValue('--light-left'))clearLight();
+    return;
+  }
   lightX=Math.min(1,Math.max(0,event.clientX/innerWidth));
   lightY=Math.min(1,Math.max(0,event.clientY/innerHeight));
   if(!lightFrame)lightFrame=requestAnimationFrame(paintLight);
@@ -251,22 +245,14 @@ window.addEventListener('pointerout',event=>{if(!event.relatedTarget)clearLight(
 window.addEventListener('blur',clearLight);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearLight()});
 
-const particles=motion.matches?0:handheld.matches?18:36;
-for(let i=0;i<particles;i++){
-  const p=document.createElement('i'),sz=.8+Math.random()*2.3;
-  p.style.cssText='width:'+sz+'px;height:'+sz+'px;top:'+Math.random()*100+'%;left:'+Math.random()*99+'%;animation-delay:-'+Math.random()*16+'s;animation-duration:'+(4.5+Math.random()*7)+'s';
-  $('.sparks').append(p);
-}
 
 const links=$$('nav a'),sections=links.map(a=>$(a.getAttribute('href')));
 let currentSection=-2,scrollFrame=0;
 function scrollEffects(){
   const position=scrollY;
-  const showParallax=position<hero.offsetHeight&&!motion.matches;
   let index=sections.findLastIndex(el=>el.getBoundingClientRect().top<innerHeight*.42);
   if(innerHeight+position>=document.body.scrollHeight-5)index=sections.length-1;
   header.classList.toggle('scrolled',position>90);
-  if(showParallax)stage.style.setProperty('--scroll',position*.3+'px');
   if(currentSection===index)return;
   currentSection=index;
   links.forEach((a,j)=>{

@@ -20,18 +20,13 @@ nav a:hover:after,.reach a:hover:after,.end a:hover:after{transform:scaleX(1)}
 .talk svg,.inquire svg{width:18px;height:18px}
 .menu{display:none}
 .hero{position:relative;height:100svh;min-height:675px;overflow:hidden;background:#090609;isolation:isolate}
-.stage,.scene-region,.media,.veil,.sparks{position:absolute;inset:0;pointer-events:none}
-.stage{z-index:-1;transform:translateY(var(--scroll,0px));background:radial-gradient(ellipse at 44% 52%,#98291b,#12070a 65%,#060507 90%)}
+.stage,.media,.veil{position:absolute;inset:0;pointer-events:none}
+.stage{z-index:-1}
 .media>*{position:absolute;left:71%;top:47%;transform:translate(-50%,-50%);width:min(1920px,max(97vw,167svh));height:auto;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 92%,transparent),linear-gradient(transparent,#000 12%,#000 83%,transparent);mask-composite:intersect}
-.cover{animation:breathe 16s ease-in-out infinite alternate}
-@keyframes breathe{to{transform:translate(-50%,-50%) scale(1.04)}}
 .backdrop{left:63%;opacity:0;transition:opacity .7s;width:min(1920px,max(110vw,184svh));mask-image:linear-gradient(90deg,transparent,#000 23%,#000 94%,transparent),linear-gradient(transparent 10%,#000 22%,#000 80%,transparent 90%);mask-composite:intersect}
 
 .stage.live .cover{opacity:0}.cover{transition:opacity .7s}
 .veil{background:linear-gradient(0deg,#080808 0%,#090808ea 9%,#08060966 26%,transparent 48%,transparent 76%,#0604069e),linear-gradient(90deg,#080608f5 0%,#0e080abd 23%,#10060952 45%,transparent 75%)}
-.sparks i{position:absolute;border-radius:50%;background:#ff875d;box-shadow:0 0 6px #f41;animation:ember 12s infinite linear}
-@keyframes ember{0%,100%{opacity:0}25%{opacity:.9}100%{transform:translate(76px,-205px)}}
-.paused .cover,.paused .sparks i{animation-play-state:paused}
 .intro{position:absolute;top:44%;left:var(--pad);transform:translateY(-50%)}
 .eyebrow,.railHead,.stamp,.caption,.position,.end span{font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.115em}
 .eyebrow{display:flex;align-items:center;gap:15px}
@@ -140,7 +135,6 @@ header.scrolled .talk{display:none}
 @media(max-aspect-ratio:1/1),(max-width:640px){
 :root{--pad:5vw}
 .hero{height:100svh;min-height:670px}
-.stage{background:radial-gradient(ellipse at 10% 22%,#941d15,transparent 43%),#090808}
 .media>*{top:24%;left:57%;width:min(156vw,108svh);max-width:1920px;mask-image:linear-gradient(transparent,#000 11%,#000 65%,transparent)}
 .backdrop{left:52%;top:26%;width:min(184vw,130svh);mask-image:linear-gradient(transparent 10%,#000 21%,#000 68%,transparent 90%)}
 .veil{background:linear-gradient(180deg,#080406ab,transparent 17%,transparent 26%,#09070866 40%,#090808dd 58%,#090909 78%),linear-gradient(65deg,#0a060740,transparent)}
@@ -237,7 +231,6 @@ header.scrolled .talk svg{display:block;width:16px;height:16px}
 }
 
 /* Showreel */
-.stage{background:radial-gradient(ellipse at 41% 54%,#aa3020,#260908 54%,#0b0608 82%)}
 .spotlight{padding:clamp(64px,7vw,132px) var(--pad) clamp(76px,8vw,142px);position:relative;isolation:isolate;background:radial-gradient(ellipse at 0 54%,#9e2010a3,transparent 58%),radial-gradient(ellipse at 100% 60%,#64150cb8,transparent 50%)}
 .reelHeader{display:flex;justify-content:space-between;align-items:baseline;margin:0 auto clamp(24px,3.2vw,60px);max-width:1390px}
 .reelInfo{display:flex;gap:14px;align-items:center;color:#e7d6d2;font:500 14px 'Courier New',monospace;letter-spacing:.04em;text-transform:uppercase}
@@ -428,35 +421,6 @@ nav a.current:before{opacity:1;transform:translate(0,-50%) skew(-10deg) scale(1)
  .rail{gap:2.4vw;grid-template-columns:auto minmax(0,1fr)}
 }
 @media(max-aspect-ratio:1/1){.railHead{font-size:12px}}
-
-/* Camera and individual depth layers */
-@media(prefers-reduced-motion:no-preference){
- .stage{--drift-x:clamp(15px,2.5vw,48px);--drift-y:clamp(10px,2.25svh,28px)}
- .stage .media{
-   transform:translate3d(0,calc(var(--scroll,0px)*.58),0);
-   transform-origin:64% 42%;animation:camera 13s ease-in-out infinite;
- }
- .stage .sparks{animation:foreground 9s ease-in-out infinite alternate}
- .stage .sparks i:nth-child(3n){animation-name:crosswind;background:#ff7860}
- .stage .sparks i:nth-child(5n){animation-name:near;box-shadow:0 0 9px 1px #e63024}
- .stage.paused :is(.media,.sparks,.sparks i,.cover){animation-play-state:paused}
-}
-@keyframes camera{
- 0%,100%{translate:0 0;rotate:0deg}
- 23%{translate:var(--drift-x) calc(var(--drift-y)*-.78);rotate:.95deg}
- 51%{translate:calc(var(--drift-x)*-.4) var(--drift-y);rotate:-.6deg}
- 76%{translate:calc(var(--drift-x)*-1) calc(var(--drift-y)*-.58);rotate:-1.1deg}
-}
-@keyframes foreground{from{translate:3vw 4vh}to{translate:-4vw -5vh}}
-@keyframes crosswind{0%,100%{opacity:0}30%{opacity:.95}55%{transform:translate(-60px,-80px)}100%{transform:translate(-155px,-145px)}}
-@keyframes near{0%,100%{opacity:0}38%{opacity:.82}100%{transform:translate(132px,-245px) scale(1.5)}}
-@media(orientation:portrait){
- .stage{--drift-x:4.6vw;--drift-y:1.6svh}
- .stage .media{transform-origin:50% 26%}
-}
-@media(max-height:670px) and (orientation:landscape){
- .stage{--drift-x:2vw;--drift-y:2svh}
-}
 
 /* A fixed navigation rhythm and a single fading background. */
 :root{
@@ -673,25 +637,29 @@ body{isolation:isolate}
 }
 .page-hidden .ambient-field>i,html:has(dialog[open]) .ambient-field>i{animation-play-state:paused}
 
-.hero,#about,#works,#contact,.spotlight{background:transparent}
+#about,#works,#contact,.spotlight{background:transparent}
+.hero{background:radial-gradient(ellipse at 65% 43%,#34110d 0%,#1d0b09 41%,#0c0808 74%,#0b0808)}
+.hero .intro>*,.hero .rail{animation:none}
+#about::before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ pointer-events:none;
+ inset:0 0 auto;
+ height:clamp(48px,12vh,115px);
+ background:linear-gradient(#0b0808,transparent);
+}
 #works{border-top:0}
 .stage{
  background:transparent;
  transform:none;
  mask-image:linear-gradient(to bottom,#000 0%,#000 54%,#000b 73%,transparent 100%);
 }
-.scene-region{
- mask-image:
-  linear-gradient(180deg,transparent calc(var(--header-height) + 12px),#000 calc(var(--header-height) + 100px)),
-  linear-gradient(90deg,transparent 9%,#0005 29%,#000 55%);
- mask-composite:intersect;
-}
 .stage .veil{
  background:
   linear-gradient(90deg,#0b0505dc 0%,#14070693 29%,#1d080635 51%,transparent 80%),
   linear-gradient(180deg,#10060569,transparent 26%,transparent 55%,#0b05045c 87%);
 }
-.sparks i{background:#ff7560;box-shadow:0 0 7px #e63929}
 .portfolioLink{background:#16060847;border-color:#efc7c262;backdrop-filter:none}
 .skills button,.skills button:last-child{border-color:#fcdedb25}
 .skills button span{transition:color .25s}
@@ -701,9 +669,6 @@ body{isolation:isolate}
  to{transform:translateY(0);opacity:1}
 }
 @media(max-aspect-ratio:1/1),(max-width:640px){
- .scene-region{
-  mask-image:linear-gradient(180deg,transparent calc(var(--header-height) + 8px),#000 calc(var(--header-height) + 78px));
- }
  .stage .veil{
   background:linear-gradient(180deg,#10060580,transparent 15%,transparent 29%,#15080673 45%,#1307064f 64%,transparent 82%);
  }
@@ -737,15 +702,6 @@ body{isolation:isolate}
 }
 .ambient-field.light-reactive::after{
  background:radial-gradient(ellipse at 93% 48%,#c42d189f,transparent 74%);
-}
-.stage .veil.light-reactive::before,.stage .veil.light-reactive::after{
- mix-blend-mode:screen;
-}
-.stage .veil.light-reactive::before{
- background:radial-gradient(ellipse at 15% 47%,#c22819ae 0%,#981a1057 37%,transparent 74%);
-}
-.stage .veil.light-reactive::after{
- background:radial-gradient(ellipse at 85% 43%,#c72b19ac 0%,#a31e105e 37%,transparent 74%);
 }
 
 
