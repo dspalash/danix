@@ -20,7 +20,7 @@ nav a:hover:after,.reach a:hover:after,.end a:hover:after{transform:scaleX(1)}
 .talk svg,.inquire svg{width:18px;height:18px}
 .menu{display:none}
 .hero{position:relative;height:100svh;min-height:675px;overflow:hidden;background:#090609;isolation:isolate}
-.stage,.media,.veil,.sparks{position:absolute;inset:0;pointer-events:none}
+.stage,.scene-region,.media,.veil,.sparks{position:absolute;inset:0;pointer-events:none}
 .stage{z-index:-1;transform:translateY(var(--scroll,0px));background:radial-gradient(ellipse at 44% 52%,#98291b,#12070a 65%,#060507 90%)}
 .media>*{position:absolute;left:71%;top:47%;transform:translate(-50%,-50%);width:min(1920px,max(97vw,167svh));height:auto;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 92%,transparent),linear-gradient(transparent,#000 12%,#000 83%,transparent);mask-composite:intersect}
 .cover{animation:breathe 16s ease-in-out infinite alternate}
@@ -183,12 +183,10 @@ footer h2{margin:26px 0 36px}.reach{flex-wrap:wrap;gap:24px}.reach .talk{width:1
 }
 h1,h2{letter-spacing:-.055em;font-weight:680}
 h1{line-height:.96}
-.stage.live .veil{background:linear-gradient(0deg,#080808 0%,#090808f0 9%,#08060978 27%,transparent 49%,transparent 76%,#060406bd),linear-gradient(90deg,#080608fa 0%,#0d080acd 25%,#10060973 45%,transparent 73%)}
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:4/3) and (min-width:810px){
 .media .cover{left:78%}
 }
 @media(max-aspect-ratio:1/1),(max-width:640px){
-.stage.live .veil{background:linear-gradient(180deg,#080406ab,transparent 17%,transparent 25%,#0907088c 40%,#090808ee 56%,#090909 78%)}
 .railHead{width:100%;flex-direction:row;justify-content:space-between;align-items:center}
 .railHead span{display:block}
 }
@@ -406,7 +404,6 @@ nav a.current:before{opacity:1;transform:translate(0,-50%) skew(-10deg) scale(1)
 }
 @media(max-height:670px) and (orientation:landscape){
  .stage .media .backdrop,.stage .media .cover{width:max(116vw,182svh);left:61%;top:47%;mask-image:linear-gradient(90deg,transparent,#000 26%,#000 95%,transparent),linear-gradient(transparent,#000 17%,#000 70%,transparent 94%);mask-composite:intersect}
- .stage.live .veil{background:linear-gradient(90deg,#090609e6,transparent 80%),linear-gradient(#09060988,transparent 27%,transparent 52%,#090909 97%)}
  .chapters button span{font-size:12px;width:auto}
  .chapters button img{width:39%}
 }
@@ -683,7 +680,13 @@ body{isolation:isolate}
  transform:none;
  mask-image:linear-gradient(to bottom,#000 0%,#000 54%,#000b 73%,transparent 100%);
 }
-.stage .veil,.stage.live .veil{
+.scene-region{
+ mask-image:
+  linear-gradient(180deg,transparent calc(var(--header-height) + 12px),#000 calc(var(--header-height) + 100px)),
+  linear-gradient(90deg,transparent 9%,#0005 29%,#000 55%);
+ mask-composite:intersect;
+}
+.stage .veil{
  background:
   linear-gradient(90deg,#0b0505dc 0%,#14070693 29%,#1d080635 51%,transparent 80%),
   linear-gradient(180deg,#10060569,transparent 26%,transparent 55%,#0b05045c 87%);
@@ -698,7 +701,10 @@ body{isolation:isolate}
  to{transform:translateY(0);opacity:1}
 }
 @media(max-aspect-ratio:1/1),(max-width:640px){
- .stage .veil,.stage.live .veil{
+ .scene-region{
+  mask-image:linear-gradient(180deg,transparent calc(var(--header-height) + 8px),#000 calc(var(--header-height) + 78px));
+ }
+ .stage .veil{
   background:linear-gradient(180deg,#10060580,transparent 15%,transparent 29%,#15080673 45%,#1307064f 64%,transparent 82%);
  }
  .stage{mask-image:linear-gradient(180deg,#000 0%,#000 39%,#0006 64%,transparent 88%)}
