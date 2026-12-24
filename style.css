@@ -722,24 +722,24 @@ body{isolation:isolate}
  position:absolute;
  inset:0;
  pointer-events:none;
- transition:opacity .36s ease-out;
+ transition:opacity .3s ease-out;
 }
 .light-reactive::before{opacity:var(--light-left,0)}
 .light-reactive::after{opacity:var(--light-right,0)}
 .ambient-field.light-reactive::before{
- background:radial-gradient(ellipse at 7% 55%,#c2251c8c,transparent 72%);
+ background:radial-gradient(ellipse at 7% 55%,#b82517ad,transparent 75%);
 }
 .ambient-field.light-reactive::after{
- background:radial-gradient(ellipse at 93% 48%,#c72f1c84,transparent 72%);
+ background:radial-gradient(ellipse at 93% 48%,#c42d189f,transparent 74%);
 }
 .stage .veil.light-reactive::before,.stage .veil.light-reactive::after{
  mix-blend-mode:screen;
 }
 .stage .veil.light-reactive::before{
- background:radial-gradient(ellipse at 15% 47%,#bd241b96 0%,#8c1a1245 37%,transparent 73%);
+ background:radial-gradient(ellipse at 15% 47%,#c22819ae 0%,#981a1057 37%,transparent 74%);
 }
 .stage .veil.light-reactive::after{
- background:radial-gradient(ellipse at 85% 43%,#c52c1b96 0%,#93190e4d 37%,transparent 73%);
+ background:radial-gradient(ellipse at 85% 43%,#c72b19ac 0%,#a31e105e 37%,transparent 74%);
 }
 
 

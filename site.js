@@ -222,9 +222,8 @@ let lightFrame=0,lightX=.5,lightY=.5;
 
 function paintLight(){
   lightFrame=0;
-  const strength=.8+.2*lightY;
-  const left=(Math.max(0,.98-lightX*1.27)*strength).toFixed(2);
-  const right=(Math.max(0,.98-(1-lightX)*1.27)*strength).toFixed(2);
+  const left=(Math.max(0,1.15-lightX*1.6)*(.92+.15*lightY)).toFixed(2);
+  const right=(Math.max(0,1.15-(1-lightX)*1.6)*(1.07-.15*lightY)).toFixed(2);
   ambientField.classList.add('light-reactive');
   ambientField.style.setProperty('--light-left',left);
   ambientField.style.setProperty('--light-right',right);
